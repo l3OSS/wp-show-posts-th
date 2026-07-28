@@ -23,6 +23,54 @@ function wpsp_excerpt_more() {
 	return apply_filters( 'wpsp_ellipses', '...' );
 }
 
+/**
+ * Trim auto-excerpts by character count for Thai (and other non-space-delimited)
+ * text.
+ *
+ * WordPress' wp_trim_words() splits on whitespace to count "words". Thai is
+ * written without spaces between words, so a whole Thai paragraph counts as a
+ * single word and the excerpt is never shortened. When the text contains Thai
+ * characters we re-trim the original by character count instead.
+ *
+ * The excerpt length setting is a word count; we convert it to an approximate
+ * character budget (Thai words average a few characters). The multiplier is
+ * filterable via `wpsp_thai_chars_per_word` (default 6).
+ *
+ * @since 1.1.6.1
+ *
+ * @param string $text          The already-trimmed text from wp_trim_words().
+ * @param int    $num_words     The word limit (our excerpt length setting).
+ * @param string $more          The "read more" string appended when truncating.
+ * @param string $original_text The full text before trimming.
+ * @return string
+ */
+function wpsp_thai_trim_words( $text, $num_words, $more, $original_text ) {
+	// mbstring is required to count/cut Thai safely; bail to core behaviour if
+	// it's unavailable.
+	if ( ! function_exists( 'mb_substr' ) || ! function_exists( 'mb_strlen' ) ) {
+		return $text;
+	}
+
+	// Only intervene when the source actually contains Thai characters.
+	if ( ! preg_match( '/\p{Thai}/u', $original_text ) ) {
+		return $text;
+	}
+
+	$chars_per_word = (int) apply_filters( 'wpsp_thai_chars_per_word', 6 );
+	$char_limit     = (int) $num_words * $chars_per_word;
+	if ( $char_limit < 1 ) {
+		return $text;
+	}
+
+	$clean = trim( wp_strip_all_tags( $original_text ) );
+	if ( mb_strlen( $clean, 'UTF-8' ) <= $char_limit ) {
+		// Already short enough; keep core's result.
+		return $text;
+	}
+
+	return mb_substr( $clean, 0, $char_limit, 'UTF-8' ) . $more;
+}
+
 if ( ! function_exists( 'wpsp_excerpt' ) ) {
 	/**
 	 * Build our excerpt
@@ -31,7 +79,9 @@ if ( ! function_exists( 'wpsp_excerpt' ) ) {
 	function wpsp_excerpt() {
 		add_filter( 'excerpt_length', 'wpsp_excerpt_length', 999 );
 		add_filter( 'excerpt_more', 'wpsp_excerpt_more', 999 );
+		add_filter( 'wp_trim_words', 'wpsp_thai_trim_words', 999, 4 );
 		the_excerpt();
+		remove_filter( 'wp_trim_words', 'wpsp_thai_trim_words', 999, 4 );
 		remove_filter( 'excerpt_length', 'wpsp_excerpt_length', 999 );
 		remove_filter( 'excerpt_more', 'wpsp_excerpt_more', 999 );
 	}
