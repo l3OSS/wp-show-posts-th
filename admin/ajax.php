@@ -51,7 +51,13 @@ if ( ! function_exists( 'wpsp_get_terms' ) ) {
 		$types = array();
 		if ( $count > 0 ) {
 			foreach ( $terms as $term ) {
-				$types[] = $term->slug;
+				// Return slug (used as the query value) and name (human-readable
+				// label). Thai term slugs are percent-encoded, so we must display
+				// the name instead of the slug in the settings UI.
+				$types[] = array(
+					'slug' => $term->slug,
+					'name' => $term->name,
+				);
 			}
 		}
 

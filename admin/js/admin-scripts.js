@@ -71,13 +71,18 @@ jQuery( document ).ready( function( $ ) {
 
 	$.each(terms, function(key, value) {
 		if ( null !== value ) {
+			// value is now an object { slug, name }. Use the slug for the query
+			// value and the name for the visible label (Thai slugs are encoded).
+			var term_slug = value.slug;
+			var term_name = value.name;
+
 			if ( $.isArray( term_values ) ) {
-				var checked = ( $.inArray( value, term_values ) > -1 ) ? 'checked="checked"' : '';
+				var checked = ( $.inArray( term_slug, term_values ) > -1 ) ? 'checked="checked"' : '';
 			} else {
-				var checked = ( value === term_values ) ? 'checked="checked"' : '';
+				var checked = ( term_slug === term_values ) ? 'checked="checked"' : '';
 			}
 
-			$('#butterbean-control-wpsp_tax_term .butterbean-checkbox-list').append( $( '<li><label><input ' + checked + ' type="checkbox" value="' + value + '" name="butterbean_wp_show_posts_setting_wpsp_tax_term[]" />' + value + '</label></li>' ) );
+			$('#butterbean-control-wpsp_tax_term .butterbean-checkbox-list').append( $( '<li><label><input ' + checked + ' type="checkbox" value="' + term_slug + '" name="butterbean_wp_show_posts_setting_wpsp_tax_term[]" />' + term_name + '</label></li>' ) );
 		}
 	});
 
@@ -121,7 +126,8 @@ jQuery( document ).ready( function( $ ) {
 		// For each selected term, add the checkbox
 		$.each(selectValues, function(key, value) {
 			if ( null !== value ) {
-				$('#butterbean-control-wpsp_tax_term .butterbean-checkbox-list').append( $( '<li><label><input type="checkbox" value="' + value + '" name="butterbean_wp_show_posts_setting_wpsp_tax_term[]" />' + value + '</label></li>' ) );
+				// value is { slug, name }: slug is the query value, name is shown.
+				$('#butterbean-control-wpsp_tax_term .butterbean-checkbox-list').append( $( '<li><label><input type="checkbox" value="' + value.slug + '" name="butterbean_wp_show_posts_setting_wpsp_tax_term[]" />' + value.name + '</label></li>' ) );
 			}
 		});
 
