@@ -69,6 +69,22 @@ jQuery( document ).ready( function( $ ) {
 	var terms = wpsp_get_terms( $( '#wpsp-taxonomy' ).val() );
 	var term_values = wpsp_get_option( 'wpsp_tax_term' );
 
+	// Build a term checkbox <li> safely. slug/name come from term data and may
+	// contain HTML-significant characters (e.g. Thai names, quotes) so we set
+	// them with .attr()/.text() rather than concatenating into an HTML string.
+	function wpsp_build_term_checkbox( term_slug, term_name, is_checked ) {
+		var input = $( '<input>' , {
+			type: 'checkbox',
+			value: term_slug,
+			name: 'butterbean_wp_show_posts_setting_wpsp_tax_term[]'
+		} );
+		if ( is_checked ) {
+			input.prop( 'checked', true );
+		}
+		var label = $( '<label></label>' ).append( input ).append( document.createTextNode( term_name ) );
+		return $( '<li></li>' ).append( label );
+	}
+
 	$.each(terms, function(key, value) {
 		if ( null !== value ) {
 			// value is now an object { slug, name }. Use the slug for the query
@@ -76,13 +92,14 @@ jQuery( document ).ready( function( $ ) {
 			var term_slug = value.slug;
 			var term_name = value.name;
 
+			var is_checked;
 			if ( $.isArray( term_values ) ) {
-				var checked = ( $.inArray( term_slug, term_values ) > -1 ) ? 'checked="checked"' : '';
+				is_checked = ( $.inArray( term_slug, term_values ) > -1 );
 			} else {
-				var checked = ( term_slug === term_values ) ? 'checked="checked"' : '';
+				is_checked = ( term_slug === term_values );
 			}
 
-			$('#butterbean-control-wpsp_tax_term .butterbean-checkbox-list').append( $( '<li><label><input ' + checked + ' type="checkbox" value="' + term_slug + '" name="butterbean_wp_show_posts_setting_wpsp_tax_term[]" />' + term_name + '</label></li>' ) );
+			$('#butterbean-control-wpsp_tax_term .butterbean-checkbox-list').append( wpsp_build_term_checkbox( term_slug, term_name, is_checked ) );
 		}
 	});
 
@@ -127,7 +144,7 @@ jQuery( document ).ready( function( $ ) {
 		$.each(selectValues, function(key, value) {
 			if ( null !== value ) {
 				// value is { slug, name }: slug is the query value, name is shown.
-				$('#butterbean-control-wpsp_tax_term .butterbean-checkbox-list').append( $( '<li><label><input type="checkbox" value="' + value.slug + '" name="butterbean_wp_show_posts_setting_wpsp_tax_term[]" />' + value.name + '</label></li>' ) );
+				$('#butterbean-control-wpsp_tax_term .butterbean-checkbox-list').append( wpsp_build_term_checkbox( value.slug, value.name, false ) );
 			}
 		});
 
