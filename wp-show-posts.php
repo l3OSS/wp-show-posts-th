@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // Define the current version
-define( 'WPSP_VERSION', '1.1.6' );
+define( 'WPSP_VERSION', '1.1.6.1' );
 
 // Add resizer script
 if ( ! class_exists( 'WPSP_Resize' ) ) {
